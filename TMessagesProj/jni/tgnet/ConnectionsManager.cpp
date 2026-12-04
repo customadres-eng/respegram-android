@@ -461,6 +461,15 @@ void ConnectionsManager::loadConfig() {
         buffer->reuse();
     }
 
+    if (currentUserId == 0) {
+        // RespeGram: a not-logged-in client must always start on the private
+        // backend's DC2. A stale tgnet.dat can still hold the DC1 id and the
+        // public DC addresses left behind by the removed "Test Backend" switch,
+        // and initDatacenters() would keep those persisted datacenters.
+        datacenters.clear();
+        currentDatacenterId = 2;
+    }
+
     if (currentDatacenterId != 0 && currentUserId) {
         Datacenter *datacenter = getDatacenterWithId(currentDatacenterId);
         if (datacenter == nullptr || !datacenter->hasPermanentAuthKey()) {
