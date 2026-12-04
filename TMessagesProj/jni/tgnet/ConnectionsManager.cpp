@@ -413,7 +413,11 @@ void ConnectionsManager::loadConfig() {
         uint32_t version = buffer->readUint32(nullptr);
         if (LOGS_ENABLED) DEBUG_D("config version = %u", version);
         if (version <= configVersion) {
-            testBackend = buffer->readBool(nullptr);
+            // RespeGram: the private backend has no test environment. Always use
+            // production datacenters and the private server key, even if a stale
+            // tgnet.dat from an earlier debug build had "Test Backend" enabled.
+            buffer->readBool(nullptr);
+            testBackend = false;
             if (version >= 3) {
                 clientBlocked = buffer->readBool(nullptr);
             }
@@ -2136,7 +2140,8 @@ void ConnectionsManager::setUserId(int64_t userId) {
 void ConnectionsManager::switchBackend(bool restart) {
     scheduleTask([&, restart] {
         currentDatacenterId = 1;
-        testBackend = !testBackend;
+        // RespeGram: disable switching to the public Telegram test backend.
+        testBackend = false;
         if (!restart) {
             Handshake::cleanupServerKeys();
         }

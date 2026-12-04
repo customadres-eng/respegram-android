@@ -364,15 +364,17 @@ void Handshake::processHandshakeResponse_resPQ(TLObject *message, int64_t messag
         } else {
             if (serverPublicKeys.empty()) {
                 if (ConnectionsManager::getInstance(currentDatacenter->instanceNum).testBackend) {
+                    // RespeGram: the private backend has no test environment, so
+                    // the "test" slot uses the same private server key.
                     serverPublicKeys.emplace_back("-----BEGIN RSA PUBLIC KEY-----\n"
-                                                  "MIIBCgKCAQEAyMEdY1aR+sCR3ZSJrtztKTKqigvO/vBfqACJLZtS7QMgCGXJ6XIR\n"
-                                                  "yy7mx66W0/sOFa7/1mAZtEoIokDP3ShoqF4fVNb6XeqgQfaUHd8wJpDWHcR2OFwv\n"
-                                                  "plUUI1PLTktZ9uW2WE23b+ixNwJjJGwBDJPQEQFBE+vfmH0JP503wr5INS1poWg/\n"
-                                                  "j25sIWeYPHYeOrFp/eXaqhISP6G+q2IeTaWTXpwZj4LzXq5YOpk4bYEQ6mvRq7D1\n"
-                                                  "aHWfYmlEGepfaYR8Q0YqvvhYtMte3ITnuSJs171+GDqpdKcSwHnd6FudwGO4pcCO\n"
-                                                  "j4WcDuXc2CTHgH8gFTNhp/Y8/SpDOhvn9QIDAQAB\n"
+                                                  "MIIBCgKCAQEA0sFTlAsXFzfCF7EHsTKXfTqWroJx6BZLBl8s1po2cOR5UMJCx/VY\n"
+                                                  "NChDcaY0CBHoE+dl8k3Kf73b0hvS3EeSuC1+6q6t/PL0lgSOMbaKL2Z6NubAUn0R\n"
+                                                  "cNkl8piuitpNV4stuJiOocG3deTyLNNqNfOp2TO8ssa8s6uRN7Ybdg0IkSbpjYAm\n"
+                                                  "SNXMXWk5XzS4xTBdWfb9ZYXYchuAKsoHsccp85F5PP7/ScNiDcj4EaqipX+EOyB0\n"
+                                                  "v4+2qxCeERDFromR/a1kKxH4delosl/teK6HUvjIcny2QliSpCE59P8USnKjhot2\n"
+                                                  "TaQobOY/qfXe+OBFvglYoFtEBMGqijX1uQIDAQAB\n"
                                                   "-----END RSA PUBLIC KEY-----");
-                    serverPublicKeysFingerprints.push_back(0xb25898df208d2603);
+                    serverPublicKeysFingerprints.push_back(0x20f22a9b08e09d29);
                 } else {
                     serverPublicKeys.emplace_back("-----BEGIN RSA PUBLIC KEY-----\n"
                                                   "MIIBCgKCAQEA0sFTlAsXFzfCF7EHsTKXfTqWroJx6BZLBl8s1po2cOR5UMJCx/VY\n"
