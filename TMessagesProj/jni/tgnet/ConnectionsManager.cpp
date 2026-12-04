@@ -1929,7 +1929,7 @@ void ConnectionsManager::initDatacenters() {
 
         if (datacenters.find(2) == datacenters.end()) {
             datacenter = new Datacenter(instanceNum, 2);
-            datacenter->addAddressAndPort("31.76.79.20", 2398, 0, "");
+            datacenter->addAddressAndPort("respegram.ru", 2398, 0, "");
             datacenters[2] = datacenter;
         }
 
