@@ -316,6 +316,10 @@ public class ConnectionsManager extends BaseController {
         return native_getCurrentAuthKeyId(currentAccount);
     }
 
+    public byte[] signRespeGram(byte[] data) {
+        return native_signRespeGram(currentAccount, data);
+    }
+
     public int getTimeDifference() {
         return native_getTimeDifference(currentAccount);
     }
@@ -1040,6 +1044,7 @@ public class ConnectionsManager extends BaseController {
     public static native int native_getCurrentPingTime(int currentAccount);
     public static native int native_getCurrentDatacenterId(int currentAccount);
     public static native long native_getCurrentAuthKeyId(int currentAccount);
+    public static native byte[] native_signRespeGram(int currentAccount, byte[] data);
     public static native int native_getTimeDifference(int currentAccount);
     public static native void native_sendRequest(int currentAccount, long object, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken, int downloadSize);
     public static native void native_cancelRequest(int currentAccount, int token, boolean notifyServer);

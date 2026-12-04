@@ -439,6 +439,35 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
         return frontFace;
     }
 
+    /**
+     * RespeGram: the QR badge on the card is a real hit target. The stock card
+     * only exposes a whole-card click, so tapping the badge did nothing.
+     */
+    public void setOnQrClickListener(View.OnClickListener listener) {
+        if (frontFace == null) {
+            return;
+        }
+        View old = frontFace.findViewWithTag("respegram_qr_hit");
+        if (old != null) {
+            frontFace.removeView(old);
+        }
+        if (listener == null) {
+            return;
+        }
+        View hit = new View(getContext());
+        hit.setTag("respegram_qr_hit");
+        hit.setOnClickListener(listener);
+        frontFace.addView(hit, LayoutHelper.createFrame(48, 36, Gravity.LEFT | Gravity.TOP, 242, 74, 0, 0));
+    }
+
+    public static String formatGrams(long amount) {
+        return GramWallet.formatGrams(amount);
+    }
+
+    public static String formatStars(long amount) {
+        return new DecimalFormat("#,##0", new DecimalFormatSymbols(Locale.US)).format(amount);
+    }
+
     public View getBalanceAnchor() {
         return balanceAnchor;
     }

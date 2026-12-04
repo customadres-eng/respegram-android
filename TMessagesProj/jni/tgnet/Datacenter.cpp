@@ -1286,6 +1286,13 @@ int64_t Datacenter::getPermanentAuthKeyId() {
     return authKeyPermId;
 }
 
+ByteArray *Datacenter::getPermanentAuthKeyForSigning(int64_t *authKeyId) {
+    if (authKeyId != nullptr) {
+        *authKeyId = authKeyPermId;
+    }
+    return authKeyPerm;
+}
+
 bool Datacenter::hasAuthKey(ConnectionType connectionType, int32_t allowPendingKey) {
     return getAuthKey(connectionType, false, nullptr, allowPendingKey) != nullptr;
 }

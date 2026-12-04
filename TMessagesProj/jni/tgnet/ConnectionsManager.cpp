@@ -646,6 +646,17 @@ int64_t ConnectionsManager::getCurrentAuthKeyId() {
     return datacenter != nullptr ? datacenter->getPermanentAuthKeyId() : 0;
 }
 
+ByteArray *ConnectionsManager::getCurrentPermanentAuthKey(int64_t *authKeyId) {
+    Datacenter *datacenter = getDatacenterWithId(DEFAULT_DATACENTER_ID);
+    if (datacenter == nullptr) {
+        if (authKeyId != nullptr) {
+            *authKeyId = 0;
+        }
+        return nullptr;
+    }
+    return datacenter->getPermanentAuthKeyForSigning(authKeyId);
+}
+
 bool ConnectionsManager::isTestBackend() {
     return testBackend;
 }

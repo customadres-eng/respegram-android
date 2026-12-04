@@ -4781,6 +4781,17 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        // RespeGram: keep our brand even if the server langpack still says
+        // "Telegram" for these keys.
+        if (stringRes == R.string.AppName) {
+            return "RespeGram";
+        }
+        if (stringRes == R.string.Page1Title) {
+            return "RespeGram";
+        }
+        if (stringRes == R.string.AppNameBeta) {
+            return "RespeGram Beta";
+        }
         final Context context = ApplicationLoader.applicationContext;
         String value;
 

@@ -272,6 +272,9 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
 
     private GramWallet.TransactionsList transactionsList;
     private GramWallet.CollectiblesList nftsList;
+    // RespeGram: the GRAM/Stars cards from the RespeGram marketplace, shown
+    // above the stock wallet card and history.
+    private RespeGramMoneyCardsView moneyCards;
     // Set when collectibles were requested before they loaded (e.g. right after a gift withdrawal).
     private boolean pendingShowCollectibles;
     private static final int RETRY_NFTS = -10001;
@@ -4055,6 +4058,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
         // Keep a stable item even when empty, so visibility changes animate its
         // height instead of inserting/removing rows and shifting adapter positions.
         items.add(UItem.asCustomShadow(walletTopPanelContainer));
+        if (moneyCards == null) {
+            moneyCards = new RespeGramMoneyCardsView(getContext(), currentAccount, this);
+        }
+        items.add(UItem.asCustomShadow(moneyCards));
         cardItemPosition = items.size();
         items.add(UItem.asCustomShadow(cardShadowView, true));
         items.add(UItem.asCustomShadow(buttonsContainer));

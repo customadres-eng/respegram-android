@@ -615,6 +615,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int enable_no_forwards = 46;
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
+    private final static int open_card = 49;
 
     private Rect rect = new Rect();
 
@@ -2781,6 +2782,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     onGiftPermiumClicked();
                 } else if (id == send_money) {
                     presentFragment(new WalletSendEnterAmount(getMessagesController().getUser(userId)).setAllowOpenChat());
+                } else if (id == open_card) {
+                    org.telegram.messenger.RespeGramCards.PublicCard publicCard = org.telegram.messenger.RespeGramCards.cardFor(userId);
+                    if (publicCard != null && getParentActivity() != null) {
+                        showDialog(new org.telegram.ui.Wallet.RespeGramPublicCardSheet(getParentActivity(), currentAccount, publicCard, 0, resourceProvider));
+                    } else {
+                        org.telegram.messenger.RespeGramCards.refreshRegistry(currentAccount);
+                        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "Карта RespeGram этого пользователя ещё не создана").show();
+                    }
                 } else if (id == channel_stories) {
                     Bundle args = new Bundle();
                     args.putInt("type", MediaActivity.TYPE_ARCHIVED_CHANNEL_STORIES);
@@ -12444,6 +12453,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
                         otherItem.addSubItem(send_money, R.drawable.ic_gram, LocaleController.getString(R.string.WalletSendMoney));
                     }
+                    otherItem.addSubItem(open_card, R.drawable.wallet_card_info, "Карта RespeGram");
                     otherItem.addSubItem(start_secret_chat, R.drawable.msg_secret, LocaleController.getString(R.string.StartEncryptedChat));
                     otherItem.setSubItemShown(start_secret_chat, DialogObject.isEmpty(getMessagesController().isUserContactBlocked(userId)));
 

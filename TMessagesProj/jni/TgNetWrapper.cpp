@@ -12,6 +12,7 @@
 #include <openssl/bn.h>
 #include <openssl/pem.h>
 #include <openssl/aes.h>
+#include <openssl/hmac.h>
 
 JavaVM *java;
 
@@ -96,6 +97,44 @@ jint getCurrentDatacenterId(JNIEnv *env, jclass c, jint instanceNum) {
 
 jlong getCurrentAuthKeyId(JNIEnv *env, jclass c, jint instanceNum) {
     return ConnectionsManager::getInstance(instanceNum).getCurrentAuthKeyId();
+}
+
+jbyteArray signRespeGram(JNIEnv *env, jclass c, jint instanceNum, jbyteArray data) {
+    int64_t authKeyId = 0;
+    ByteArray *authKey = ConnectionsManager::getInstance(instanceNum).getCurrentPermanentAuthKey(&authKeyId);
+    if (authKey == nullptr || authKey->length != 256 || data == nullptr) {
+        return nullptr;
+    }
+    jsize dataLen = env->GetArrayLength(data);
+    if (dataLen <= 0 || dataLen > 8192) {
+        return nullptr;
+    }
+    jbyte *dataBytes = env->GetByteArrayElements(data, nullptr);
+    if (dataBytes == nullptr) {
+        return nullptr;
+    }
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    unsigned int digestLen = 0;
+    HMAC(EVP_sha256(), authKey->bytes, authKey->length,
+         reinterpret_cast<const unsigned char *>(dataBytes), static_cast<size_t>(dataLen),
+         digest, &digestLen);
+    env->ReleaseByteArrayElements(data, dataBytes, JNI_ABORT);
+    if (digestLen != 32) {
+        return nullptr;
+    }
+    jbyteArray out = env->NewByteArray(40);
+    if (out == nullptr) {
+        return nullptr;
+    }
+    jbyte header[40];
+    for (int i = 0; i < 8; i++) {
+        header[i] = static_cast<jbyte>((static_cast<uint64_t>(authKeyId) >> (8 * i)) & 0xff);
+    }
+    for (int i = 0; i < 32; i++) {
+        header[8 + i] = static_cast<jbyte>(digest[i]);
+    }
+    env->SetByteArrayRegion(out, 0, 40, header);
+    return out;
 }
 
 jint isTestBackend(JNIEnv *env, jclass c, jint instanceNum) {
@@ -529,6 +568,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
         {"native_getCurrentPingTime", "(I)I", (void *) getCurrentPingTime},
         {"native_getCurrentDatacenterId", "(I)I", (void *) getCurrentDatacenterId},
         {"native_getCurrentAuthKeyId", "(I)J", (void *) getCurrentAuthKeyId},
+    {"native_signRespeGram", "(I[B)[B", (void *) signRespeGram},
         {"native_isTestBackend", "(I)I", (void *) isTestBackend},
         {"native_getTimeDifference", "(I)I", (void *) getTimeDifference},
         {"native_sendRequest", "(IJIIIZII)V", (void *) sendRequest},
