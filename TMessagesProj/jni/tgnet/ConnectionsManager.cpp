@@ -2139,12 +2139,16 @@ void ConnectionsManager::setUserId(int64_t userId) {
 
 void ConnectionsManager::switchBackend(bool restart) {
     scheduleTask([&, restart] {
-        currentDatacenterId = 1;
-        // RespeGram: disable switching to the public Telegram test backend.
+        // RespeGram: there is exactly one backend (the private server). A backend
+        // switch must never move the client onto the public Telegram DCs, so keep
+        // production mode and stay on DC2. Restart requests are ignored instead of
+        // killing the process.
         testBackend = false;
-        if (!restart) {
-            Handshake::cleanupServerKeys();
+        currentDatacenterId = 2;
+        if (restart) {
+            return;
         }
+        Handshake::cleanupServerKeys();
         if (engineMode) {
             // Sessions of the other backend's datacenters go; the requests on them start again on the new ones.
             engineDestroySessions(-1);
@@ -2152,9 +2156,6 @@ void ConnectionsManager::switchBackend(bool restart) {
         datacenters.clear();
         initDatacenters();
         saveConfig();
-        if (restart) {
-            exit(1);
-        }
     });
 }
 
