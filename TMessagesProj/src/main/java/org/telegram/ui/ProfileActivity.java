@@ -2788,7 +2788,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         showDialog(new org.telegram.ui.Wallet.RespeGramPublicCardSheet(getParentActivity(), currentAccount, publicCard, 0, resourceProvider));
                     } else {
                         org.telegram.messenger.RespeGramCards.refreshRegistry(currentAccount);
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "Карта RespeGram этого пользователя ещё не создана").show();
+                        BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.raw.info, "Карта RespeGram этого пользователя ещё не создана").show();
                     }
                 } else if (id == channel_stories) {
                     Bundle args = new Bundle();
